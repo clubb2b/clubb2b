@@ -50,7 +50,7 @@ const VehicleCard = ({ vehicle, index = 0 }: VehicleCardProps) => {
     "/lovable-uploads/e531db70-bf69-4ea7-89cd-ba92c7de4b79.png"
   ];
 
-  const images = useMemo(() => vehicle.images && vehicle.images.length > 0 
+  const images = useMemo(() => vehicle.images && vehicle.images.length > 0
     ? vehicle.images.map(img => img.image_url)
     : fallbackImages, [vehicle.images]);
 
