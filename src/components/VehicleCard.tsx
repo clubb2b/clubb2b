@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import CarPhotoViewer from "./CarPhotoViewer";
 import { MapPin, Calendar, Gauge, Fuel, Settings, Palette, Video } from "lucide-react";
 import { VideoPlayer } from "@/components/ui/video-player";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -41,7 +42,6 @@ interface VehicleCardProps {
 
 const VehicleCard = ({ vehicle, index = 0 }: VehicleCardProps) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set([0]));
 
   // Fallback images if no images in database
   const fallbackImages = [
@@ -50,20 +50,17 @@ const VehicleCard = ({ vehicle, index = 0 }: VehicleCardProps) => {
     "/lovable-uploads/e531db70-bf69-4ea7-89cd-ba92c7de4b79.png"
   ];
 
-  const images = vehicle.images && vehicle.images.length > 0 
+  const images = useMemo(() => vehicle.images && vehicle.images.length > 0 
     ? vehicle.images.map(img => img.image_url)
-    : fallbackImages;
+    : fallbackImages, [vehicle.images]);
 
   const vehicleName = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
 
   // Preload all images immediately
   useEffect(() => {
-    images.forEach((src, idx) => {
+    images.forEach((src) => {
       const img = new Image();
       img.src = src;
-      img.onload = () => {
-        setLoadedImages(prev => new Set([...prev, idx]));
-      };
     });
   }, [images]);
 
@@ -135,12 +132,14 @@ const VehicleCard = ({ vehicle, index = 0 }: VehicleCardProps) => {
         {images.length > 1 && (
           <>
             <button
+              aria-label={`Previous photo of ${vehicleName}`}
               onClick={prevImage}
               className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-1 rounded-full hover:bg-opacity-70 transition-all"
             >
               ←
             </button>
             <button
+              aria-label={`Next photo of ${vehicleName}`}
               onClick={nextImage}
               className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-1 rounded-full hover:bg-opacity-70 transition-all"
             >
@@ -151,6 +150,8 @@ const VehicleCard = ({ vehicle, index = 0 }: VehicleCardProps) => {
             </div>
           </>
         )}
+
+        <CarPhotoViewer images={images} vehicleName={vehicleName} initialIndex={currentImageIndex} />
 
         {/* Condition Badge */}
         {vehicle.condition && (
